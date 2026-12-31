@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="بنوتي">
+<link rel="apple-touch-icon" href="icon.png">
+<style>*{box-sizing:border-box}html,body{margin:0;overflow:hidden}[hidden]{display:none!important}</style>
+<title>فيديوهات بنوتي</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;800&display=swap">
+<style>
+/* layout: full-screen snap feed, parent sheet on top */
+:root{--bg:#bfe8ff;--bg2:#fff4dc;--fg:#2b2a5e;--card:#fff;--accent:#ff5d8f;--ink:#fff;--mut:#55557d;color-scheme:light}
+html,body{height:100%}
+body{background:var(--bg);color:var(--fg);direction:rtl;font:16px 'Baloo Bhaijaan 2',system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#feed{background:#000;height:100%;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain}
+.slide{height:100%;scroll-snap-align:start;scroll-snap-stop:always}
+video{width:100%;height:100%;object-fit:contain;display:block}
+.screen{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;gap:14px;overflow:auto;padding-block:calc(env(safe-area-inset-top,0px) + 40px) 32px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));text-align:center}
+button,.btn,input,select{font:inherit;border:0;border-radius:14px;padding:14px 20px}
+button,.btn{background:var(--accent);color:var(--ink);font-weight:700;cursor:pointer}
+input,select{background:var(--card);color:var(--fg);text-align:center;width:220px;box-sizing:border-box;-webkit-user-select:text;user-select:text}
+.alt{background:var(--card);color:var(--fg)}
+#lock{z-index:5;position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:10px;width:44px;height:44px;padding:0;border-radius:50%;opacity:.35}
+#list{width:100%;max-width:360px;display:flex;flex-direction:column;gap:8px}
+.row{display:flex;gap:10px;align-items:center;background:var(--card);border-radius:12px;padding:8px 12px}
+.row span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right}
+.row button{padding:8px 14px}
+p{margin:0;color:var(--mut);max-width:34ch}
+h1{margin:0;font-size:26px}
+.screen{background:linear-gradient(var(--bg),var(--bg2))}
+.screen>*{position:relative;z-index:1;flex:none}
+h1{font-size:34px;font-weight:800}
+button,.btn{box-shadow:0 5px 0 rgba(43,42,94,.18);border-radius:999px}
+button:active,.btn:active{transform:translateY(4px);box-shadow:none}
+.alt{color:var(--fg)}
+input,select{box-shadow:0 3px 0 rgba(43,42,94,.12)}
+#lock{opacity:.6;background:var(--card);box-shadow:none}
+#go{font-size:28px;padding:20px 44px;animation:pop 1.6s ease-in-out infinite}
+.sun{width:120px;height:120px;border-radius:50%;background:#ffd23f;box-shadow:0 0 0 14px rgba(255,210,63,.35);margin:14px 0 18px;animation:bob 3s ease-in-out infinite}
+.sun::before,.sun::after{content:"";position:absolute;top:44px;width:12px;height:16px;border-radius:50%;background:var(--fg)}
+.sun::before{left:34px}.sun::after{right:34px}
+.sun i{position:absolute;left:36px;top:68px;width:48px;height:24px;border-radius:0 0 48px 48px;background:var(--fg)}
+#start::after,#end::after{content:"";position:absolute;left:-10%;right:-10%;bottom:-90px;height:220px;border-radius:50% 50% 0 0;background:#8edb7a}
+#end{--bg:#3b3a7a;--bg2:#8a78c9;--fg:#fff;--mut:#fff}
+#end::after{background:#2f2d63}
+#end .sun{background:#fff3b0}
+#end .sun::before,#end .sun::after{background:#3b3a7a;height:4px;top:52px}
+#end .sun i{background:#3b3a7a;height:10px}
+@keyframes bob{50%{transform:translateY(-10px)}}
+@keyframes pop{50%{scale:1.06}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head><body>
+<div id="feed"></div>
+<button id="lock" aria-label="دخول ولي الأمر: اضغط مطولا">🔒</button>
+
+<div class="screen" id="start"><div class="sun"><i></i></div><h1>فيديوهات بنوتي</h1><button id="go">▶ يلا نتفرج</button><p>للأهل: اضغط على القفل ثانيتين لإضافة الفيديوهات.</p></div>
+
+<div class="screen" id="pin" hidden><h1 id="pinT"></h1><input id="code" type="password" inputmode="numeric" maxlength="4" placeholder="4 أرقام"><button id="ok">دخول</button><button class="alt" id="back">رجوع</button><p id="err"></p></div>
+
+<div class="screen" id="parent" hidden><h1>ركن الأهل</h1>
+<label class="btn">+ إضافة فيديوهات<input id="files" type="file" accept="video/*" multiple hidden></label>
+<p id="msg"></p><div id="list"></div>
+<label for="mins">وقت المشاهدة</label>
+<select id="mins"><option value="10">10 دقائق</option><option value="20" selected>20 دقيقة</option><option value="30">30 دقيقة</option></select>
+<button id="done">تم</button></div>
+
+<div class="screen" id="end" hidden><div class="sun"><i></i></div><h1>خلصنا النهارده 🌙</h1><p>يلا نلعب حاجة تانية.</p></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const set=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+let db=null,items=[],started=false,left=0,current=null,pinMem=get('pin');
+function show(id){['start','pin','parent','end'].forEach(s=>$(s).hidden=s!==id);$('lock').hidden=id==='pin'||id==='parent';if(id)document.querySelectorAll('video').forEach(v=>v.pause());else play()}
+const vid=document.createElement('video');vid.loop=true;vid.preload='auto';vid.playsInline=true;vid.setAttribute('playsinline','');
+vid.onclick=()=>{if(vid.muted){vid.muted=false;play()}else if(vid.paused)play();else vid.pause()};
+function load(slide){if(vid.parentNode!==slide){slide.append(vid);vid.src=slide.dataset.u}current=vid;play()}
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)load(e.target)}),{root:$('feed'),threshold:.6});
+function play(){if(started&&current&&['start','pin','parent','end'].every(s=>$(s).hidden))vid.play().catch(()=>{vid.muted=true;vid.play().catch(()=>{})})}
+let urls=[];
+function render(){io.disconnect();urls.forEach(URL.revokeObjectURL);urls=[];current=null;vid.pause();vid.removeAttribute('src');vid.remove();$('feed').textContent='';$('list').textContent='';
+items.forEach((it,i)=>{const u=URL.createObjectURL(it.file);urls.push(u);
+const s=document.createElement('div');s.className='slide';s.dataset.u=u;$('feed').append(s);io.observe(s);
+const row=document.createElement('div');row.className='row';const n=document.createElement('span');n.textContent='فيديو '+(i+1);const d=document.createElement('button');d.className='alt';d.textContent='مسح';
+d.onclick=async()=>{try{await tx('readwrite',o=>o.delete(it.id));items=items.filter(x=>x!==it);render()}catch(x){$('msg').textContent='المسح منفعش، جرب تاني.'}};row.append(n,d);$('list').append(row)})}
+function playable(f){return new Promise(res=>{const v=document.createElement('video'),u=URL.createObjectURL(f);const end=ok=>{clearTimeout(t);URL.revokeObjectURL(u);res(ok)};const t=setTimeout(()=>end(true),4000);v.muted=true;v.preload='metadata';v.onloadedmetadata=()=>end(true);v.onerror=()=>end(false);v.src=u})}
+$('files').onchange=async e=>{const list=[...e.target.files];e.target.value='';await ready;let ok=0,bad=0,full=0;
+for(let i=0;i<list.length;i++){$('msg').textContent='بيضيف '+(i+1)+' من '+list.length+'...';
+if(!await playable(list[i])){bad++;continue}
+const it={id:Date.now()+Math.random(),file:list[i]};
+try{await tx('readwrite',o=>o.put(it));items.push(it);ok++}catch(x){full++}}
+render();$('msg').textContent='اتحفظ: '+ok+(bad?' — صيغة الآيفون مش بيشغلها: '+bad:'')+(full?' — متحفظش (غالبا المساحة): '+full:'')};
+$('go').onclick=()=>{if(!items.length){$('start').querySelector('p').textContent='لسه مفيش فيديوهات. اضغط على القفل ثانيتين وضيف.';return}
+started=true;if(left<=0)left=+$('mins').value*60;show(null);vid.muted=false;const f=$('feed');const sl=current?vid.parentNode:f.firstChild;load(sl)};
+setInterval(()=>{if(started&&!document.hidden&&current&&!current.paused&&--left<=0){started=false;show('end')}},1000);
+let hold;const stop=()=>clearTimeout(hold);
+$('lock').onpointerdown=()=>{hold=setTimeout(()=>{$('pinT').textContent=pinMem?'الرقم السري':'اختار رقم سري جديد';$('code').value='';$('err').textContent='';show('pin')},2000)};
+['pointerup','pointerleave','pointercancel'].forEach(n=>$('lock').addEventListener(n,stop));
+$('lock').oncontextmenu=e=>e.preventDefault();
+$('ok').onclick=()=>{const c=$('code').value;if(!/^\d{4}$/.test(c)){$('err').textContent='اكتب 4 أرقام';return}
+if(!pinMem){pinMem=c;set('pin',c)}if(c!==pinMem){$('err').textContent='الرقم غلط';return}show('parent')};
+$('back').onclick=()=>{started=false;show(left<=0&&current?'end':'start')};
+$('mins').value=get('mins')||'20';$('mins').onchange=()=>{set('mins',$('mins').value);left=0};
+$('done').onclick=()=>{started=false;show('start')};
+function open_(){return new Promise((res,rej)=>{const r=indexedDB.open('kids',1);r.onupgradeneeded=()=>r.result.createObjectStore('v',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+function tx(mode,fn){return new Promise((res,rej)=>{const t=db.transaction('v',mode),r=fn(t.objectStore('v'));t.oncomplete=()=>res(r.result);t.onerror=t.onabort=()=>rej(t.error)})}
+const ready=(async()=>{try{db=await open_();items=await tx('readonly',o=>o.getAll());render();navigator.storage?.persist?.()}catch(e){$('msg').textContent='الحفظ مش متاح. متستخدمش التصفح الخاص.'}})();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body></html>
