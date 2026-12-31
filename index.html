@@ -51,7 +51,11 @@ input,select{box-shadow:0 3px 0 rgba(43,42,94,.12)}
 @keyframes pop{50%{scale:1.06}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
-</head><body>
+<style>#start,#end{overflow:hidden}
+#start .sun{width:130px;height:130px;border-radius:36px;background:linear-gradient(135deg,#7b4dff,#ff8a3d);box-shadow:0 10px 24px rgba(123,77,255,.35)}
+#start .sun::before{left:48px;top:37px;width:52px;height:56px;border-radius:0;background:#fff;clip-path:polygon(0 0,100% 50%,0 100%)}
+#start .sun::after,#start .sun i{display:none}
+</style></head><body>
 <div id="feed"></div>
 <button id="lock" aria-label="دخول ولي الأمر: اضغط مطولا">🔒</button>
 
@@ -92,8 +96,11 @@ if(!await playable(list[i])){bad++;continue}
 const it={id:Date.now()+Math.random(),file:list[i]};
 try{await tx('readwrite',o=>o.put(it));items.push(it);ok++}catch(x){full++}}
 render();$('msg').textContent='اتحفظ: '+ok+(bad?' — صيغة الآيفون مش بيشغلها: '+bad:'')+(full?' — متحفظش (غالبا المساحة): '+full:'')};
+function shuffle(){for(let i=items.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[items[i],items[j]]=[items[j],items[i]]}
+if(items.length>1&&String(items[0].id)===get('first'))items.push(items.shift());set('first',String(items[0].id));render();$('feed').scrollTop=0}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&started){started=false;show('start')}});
 $('go').onclick=()=>{if(!items.length){$('start').querySelector('p').textContent='لسه مفيش فيديوهات. اضغط على القفل ثانيتين وضيف.';return}
-started=true;if(left<=0)left=+$('mins').value*60;show(null);vid.muted=false;const f=$('feed');const sl=current?vid.parentNode:f.firstChild;load(sl)};
+shuffle();started=true;if(left<=0)left=+$('mins').value*60;show(null);vid.muted=false;const f=$('feed');const sl=current?vid.parentNode:f.firstChild;load(sl)};
 setInterval(()=>{if(started&&!document.hidden&&current&&!current.paused&&--left<=0){started=false;show('end')}},1000);
 let hold;const stop=()=>clearTimeout(hold);
 $('lock').onpointerdown=()=>{hold=setTimeout(()=>{$('pinT').textContent=pinMem?'الرقم السري':'اختار رقم سري جديد';$('code').value='';$('err').textContent='';show('pin')},2000)};
